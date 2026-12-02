@@ -18,6 +18,7 @@
 // the other.
 
 #include "plugin.hpp"
+#include "HelpText.hpp"
 #include <algorithm>
 #include <atomic>
 #include <cctype>
@@ -1457,6 +1458,128 @@ struct InfoButton : TopButton {
 	}
 };
 
+
+/** Wrapped help text; its height follows the text so the scroll range fits. */
+struct HelpTextWidget : TransparentWidget {
+	void draw(const DrawArgs& args) override {
+		std::shared_ptr<window::Font> bold = panelFont(true);
+		std::shared_ptr<window::Font> reg = panelFont(false);
+		if (!bold || bold->handle < 0 || !reg || reg->handle < 0)
+			return;
+		nvgTextAlign(args.vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+		nvgTextLineHeight(args.vg, 1.3f);
+		float y = 0.f, w = box.size.x;
+		bool first = true;
+		for (const HelpPara& p : HELP_TEXT) {
+			if (p.heading && !first)
+				y += 6.f;
+			nvgFontFaceId(args.vg, p.heading ? bold->handle : reg->handle);
+			nvgFontSize(args.vg, p.heading ? 11.f : 10.5f);
+			nvgFillColor(args.vg, p.heading ? LED_YELLOW : nvgRGB(0xd8, 0xd8, 0xd8));
+			float b[4];
+			nvgTextBoxBounds(args.vg, 0, y, w, p.text, NULL, b);
+			nvgTextBox(args.vg, 0, y, w, p.text, NULL);
+			y = b[3] + (p.heading ? 2.f : 4.f);
+			first = false;
+		}
+		box.size.y = y;
+	}
+};
+
+/** The "?" popup: a framed, scrollable panel. Click outside or press Esc to close. */
+struct HelpPanel : OpaqueWidget {
+	ui::ScrollWidget* scroll;
+	HelpTextWidget* text;
+	HelpPanel() {
+		box.size = Vec(300, 360);
+		scroll = new ui::ScrollWidget;
+		scroll->box.pos = Vec(10, 30);
+		scroll->box.size = Vec(box.size.x - 14, box.size.y - 38);
+		addChild(scroll);
+		text = new HelpTextWidget;
+		text->box.size = Vec(scroll->box.size.x - 12, 1000);
+		scroll->container->addChild(text);
+	}
+	void step() override {
+		// Stay on screen.
+		if (parent)
+			box = box.nudge(parent->box.zeroPos());
+		OpaqueWidget::step();
+	}
+	void draw(const DrawArgs& args) override {
+		nvgBeginPath(args.vg);
+		nvgRoundedRect(args.vg, 2, 3, box.size.x, box.size.y, 4);
+		nvgFillColor(args.vg, nvgRGBA(0, 0, 0, 90));
+		nvgFill(args.vg);
+		nvgBeginPath(args.vg);
+		nvgRoundedRect(args.vg, 0, 0, box.size.x, box.size.y, 4);
+		nvgFillColor(args.vg, nvgRGB(0x2d, 0x2d, 0x2f));
+		nvgFill(args.vg);
+		nvgStrokeColor(args.vg, nvgRGB(0x55, 0x55, 0x55));
+		nvgStrokeWidth(args.vg, 1.f);
+		nvgStroke(args.vg);
+		std::shared_ptr<window::Font> font = panelFont(true);
+		if (font && font->handle >= 0) {
+			nvgFontFaceId(args.vg, font->handle);
+			nvgFontSize(args.vg, 13.f);
+			nvgFillColor(args.vg, nvgRGB(0xed, 0xed, 0xed));
+			nvgTextAlign(args.vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+			nvgText(args.vg, 10, 16, "MIDI-Adapter help", NULL);
+		}
+		nvgBeginPath(args.vg);
+		nvgMoveTo(args.vg, 10, 27.5f);
+		nvgLineTo(args.vg, box.size.x - 10, 27.5f);
+		nvgStrokeColor(args.vg, nvgRGB(0x44, 0x44, 0x44));
+		nvgStroke(args.vg);
+		OpaqueWidget::draw(args);
+	}
+};
+
+/** "?": opens the help panel. */
+struct HelpButton : TopButton {
+	MIDIAdapter* module = NULL;
+	/** The overlay this button opened; only compared by address, never dereferenced. */
+	Widget* openOverlay = NULL;
+	bool off() {
+		return module && module->isBypassed();
+	}
+	bool helpOpen() {
+		if (!openOverlay)
+			return false;
+		for (Widget* w : APP->scene->children)
+			if (w == openOverlay)
+				return true;
+		openOverlay = NULL;
+		return false;
+	}
+	std::string tip() override {
+		return off() ? "" : "Help";
+	}
+	void draw(const DrawArgs& args) override {
+		drawRaisedFace(args.vg, box.size.x, box.size.y, hover && !off());
+		std::shared_ptr<window::Font> font = panelFont(true);
+		if (!font || font->handle < 0)
+			return;
+		nvgFontFaceId(args.vg, font->handle);
+		nvgFontSize(args.vg, 9.f);
+		nvgFillColor(args.vg, off() ? nvgRGB(0x8a, 0x8a, 0x8a) : helpOpen() ? LED_YELLOW : nvgRGB(0xd8, 0xd8, 0xd8));
+		nvgTextAlign(args.vg, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
+		nvgText(args.vg, box.size.x / 2, box.size.y / 2 + 0.5f, "?", NULL);
+	}
+	void onButton(const ButtonEvent& e) override {
+		if (e.action == GLFW_PRESS && e.button == GLFW_MOUSE_BUTTON_LEFT && !off()) {
+			ui::MenuOverlay* overlay = new ui::MenuOverlay;
+			APP->scene->addChild(overlay);
+			HelpPanel* panel = new HelpPanel;
+			panel->box.pos = APP->scene->getMousePos();
+			overlay->addChild(panel);
+			openOverlay = overlay;
+			e.consume(this);
+		}
+		OpaqueWidget::onButton(e);
+	}
+};
+
 /** Power: a small raised button. Lit = active, dim = bypassed. Click toggles bypass (like Cmd+E). */
 struct PowerButton : TopButton {
 	MIDIAdapter* module = NULL;
@@ -1867,6 +1990,9 @@ struct MIDIAdapterWidget : ModuleWidget {
 			InfoButton* info = new InfoButton;
 			info->module = module;
 			btns.push_back(info);
+			HelpButton* help = new HelpButton;
+			help->module = module;
+			btns.push_back(help);
 			float bw = 11.f, gap = 4.f;
 			float total = btns.size() * bw + (btns.size() - 1) * gap;
 			float x = (box.size.x - total) / 2;
