@@ -1,0 +1,25 @@
+{
+  "slug": "OutcastLabs",
+  "name": "Outcast Labs",
+  "version": "2.1.0",
+  "license": "GPL-3.0-or-later",
+  "brand": "Outcast Labs",
+  "author": "Outcast Studios & Claude AI",
+  "authorEmail": "",
+  "authorUrl": "",
+  "pluginUrl": "https://github.com/pwaugh/OutcastLabs-VCV",
+  "manualUrl": "https://github.com/pwaugh/OutcastLabs-VCV#readme",
+  "sourceUrl": "https://github.com/pwaugh/OutcastLabs-VCV",
+  "donateUrl": "https://ko-fi.com/OutcastLabs",
+  "changelogUrl": "https://github.com/pwaugh/OutcastLabs-VCV/blob/main/CHANGELOG.md",
+  "modules": [
+    {
+      "slug": "MIDIAdapter",
+      "name": "MIDI-Adapter",
+      "description": "One place to pick your MIDI input, MIDI output and audio output; pushes them to every Audio/MIDI module in the patch.",
+      "tags": [
+        "Utility"
+      ]
+    }
+  ]
+}
