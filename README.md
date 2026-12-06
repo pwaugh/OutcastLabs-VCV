@@ -1,10 +1,9 @@
 # Outcast Labs for VCV Rack 2
 
-[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Outcast%20Labs-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/OutcastLabs)
-
 ## MIDI-Adapter
 
-![MIDI-Adapter Panel](docs/MIDI-Adapter.png)
+<a href="https://ko-fi.com/OutcastLabs"><img align="right" alt="Support on Ko-fi" src="https://img.shields.io/badge/Ko--fi-Support%20Outcast%20Labs-FF5E5B?logo=ko-fi&amp;logoColor=white"></a>
+<img alt="MIDI-Adapter Panel" src="docs/MIDI-Adapter.png">
 
 MIDI-Adapter is a brand new module that is for the user wanting to setup patches from others that must be configured before they can be used.  Instead of having to search through the module to find and set one or more MIDI controllers, and the Audio Output device, MIDI-Adapter allows you to just select them in the adapter once, and then "push" them to the modules in the patch.  It saves you a lot of time!  And, if you have a need, you can add two or more MIDI-Adapters to configure two or more different MIDI controllers and it allows you to select which it is controlling!  You might need this if a patch has a keyboard controller, and a drum pad controller, for example.And developers, it's for you too!  You can add it to your patches so your users have a very easy way to configure them when they open them for the first time!
 
