@@ -43,8 +43,20 @@ list. A module belongs to one adapter at a time.
 
 ## Install
 
-Once listed in the [VCV Library](https://library.vcvrack.com), install it from there. Until then, build it from source:
+1. Go to the [latest release](https://github.com/pwaugh/OutcastLabs-VCV/releases/latest) and download the
+   `.vcvplugin` file for your computer:
+   - Mac with Apple Silicon (M1 or later): `mac-arm64`
+   - Mac with Intel: `mac-x64`
+   - Windows: `win-x64`
+   - Linux: `lin-x64`
+2. Put the file in Rack's plugins folder. In Rack, choose **Help > Open user folder**, then open the
+   `plugins-<your platform>` folder inside it (for example `plugins-mac-arm64`) and drop the file there.
+   Don't unzip it; Rack does that itself.
+3. Restart Rack. MIDI-Adapter appears under **Outcast Labs** in the module browser.
 
+To update, drop the new `.vcvplugin` in the same folder and restart Rack.
+
+### Build from source
 1. Set up a build environment and download the Rack 2 SDK for your platform, as described in VCV's
    [Plugin Development Tutorial](https://vcvrack.com/manual/PluginDevelopmentTutorial).
 2. Build and install:
@@ -53,7 +65,6 @@ Once listed in the [VCV Library](https://library.vcvrack.com), install it from t
    cd OutcastLabs-VCV
    make RACK_DIR=<path to Rack-SDK> install
    ```
-3. Restart Rack. MIDI-Adapter appears under **Outcast Labs** in the module browser.
 
 ## License
 GPL-3.0-or-later. See [LICENSE](LICENSE).

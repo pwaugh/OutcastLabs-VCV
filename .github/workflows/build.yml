@@ -1,0 +1,118 @@
+name: Build
+
+# Builds the plugin for every platform.
+# - Push to main / pull request / manual run: builds and keeps the files as workflow artifacts.
+# - Publishing a GitHub release: also attaches the .vcvplugin files to that release.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+env:
+  RACK_SDK_VERSION: 2.6.6
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: lin-x64
+            os: ubuntu-22.04
+          - platform: win-x64
+            os: windows-latest
+          - platform: mac-x64
+            os: macos-15-intel
+          - platform: mac-arm64
+            os: macos-15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSYS2 (Windows)
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            make curl unzip zstd tar
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-jq
+
+      - name: Install tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y zstd jq unzip
+
+      - name: Install tools (Mac)
+        if: runner.os == 'macOS'
+        run: brew install zstd jq || true
+
+      - name: Download Rack SDK (Windows)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          curl -fsSL -o sdk.zip "https://vcvrack.com/downloads/Rack-SDK-${RACK_SDK_VERSION}-${{ matrix.platform }}.zip"
+          unzip -q sdk.zip -d ../sdk
+
+      - name: Download Rack SDK (Mac/Linux)
+        if: runner.os != 'Windows'
+        run: |
+          curl -fsSL -o sdk.zip "https://vcvrack.com/downloads/Rack-SDK-${RACK_SDK_VERSION}-${{ matrix.platform }}.zip"
+          unzip -q sdk.zip -d "$RUNNER_TEMP"
+          echo "RACK_DIR=$RUNNER_TEMP/Rack-SDK" >> "$GITHUB_ENV"
+
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: make -j4 RACK_DIR=../sdk/Rack-SDK dist
+
+      - name: Build (Mac/Linux)
+        if: runner.os != 'Windows'
+        run: make -j4 RACK_DIR="$RACK_DIR" dist
+
+      - name: Check output
+        run: ls -l dist/*.vcvplugin
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: dist/*.vcvplugin
+          if-no-files-found: error
+
+  release:
+    name: Attach to release
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check plugin.json version matches the tag
+        run: |
+          v=$(jq -r .version plugin.json)
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$v" != "$tag" ]; then
+            echo "::warning::plugin.json version $v does not match release tag $GITHUB_REF_NAME"
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l out
+          gh release upload "$GITHUB_REF_NAME" out/*.vcvplugin --clobber --repo "$GITHUB_REPOSITORY"
