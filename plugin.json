@@ -1,10 +1,10 @@
 {
   "slug": "OutcastLabs",
   "name": "Outcast Labs",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "license": "GPL-3.0-or-later",
   "brand": "Outcast Labs",
-  "author": "Outcast Studios & Claude AI",
+  "author": "Outcast Labs with Claude AI",
   "authorEmail": "",
   "authorUrl": "",
   "pluginUrl": "https://github.com/pwaugh/OutcastLabs-VCV",

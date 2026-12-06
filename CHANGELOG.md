@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.2
+Author is now "Outcast Labs with Claude AI". Ready-made downloads for Mac (Intel and Apple Silicon), Windows and Linux on each GitHub release.
+
 ## 2.1.1
 Adds a "?" button with built-in, scrollable help.
 

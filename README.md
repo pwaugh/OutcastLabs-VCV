@@ -70,4 +70,4 @@ To update, drop the new `.vcvplugin` in the same folder and restart Rack.
 GPL-3.0-or-later. See [LICENSE](LICENSE).
 
 ## Support
-Made by Outcast Studios & Claude AI. If it saves you time, you can [support it on Ko-fi](https://ko-fi.com/OutcastLabs).
+Made by Outcast Labs with Claude AI. If it saves you time, you can [support it on Ko-fi](https://ko-fi.com/OutcastLabs).
