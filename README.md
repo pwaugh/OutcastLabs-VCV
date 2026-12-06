@@ -1,5 +1,7 @@
 # Outcast Labs for VCV Rack 2
 
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Outcast%20Labs-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/OutcastLabs)
+
 ## MIDI-Adapter
 
 ![MIDI-Adapter Panel](docs/MIDI-Adapter.png)
