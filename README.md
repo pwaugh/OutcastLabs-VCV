@@ -2,7 +2,7 @@
 
 ## MIDI-Adapter
 
-![MIDI-Adapter Panel](docs/MIDI-Adapter Panel.png)
+![MIDI-Adapter panel](docs/MIDI-Adapter Panel.png)
 
 MIDI-Adapter is a brand new module that is for the user wanting to setup patches from others that must be configured before they can be used.  Instead of having to search through the module to find and set one or more MIDI controllers, and the Audio Output device, MIDI-Adapter allows you to just select them in the adapter once, and then "push" them to the modules in the patch.  It saves you a lot of time!  And, if you have a need, you can add two or more MIDI-Adapters to configure two or more different MIDI controllers and it allows you to select which it is controlling!  You might need this if a patch has a keyboard controller, and a drum pad controller, for example.And developers, it's for you too!  You can add it to your patches so your users have a very easy way to configure them when they open them for the first time!
 
